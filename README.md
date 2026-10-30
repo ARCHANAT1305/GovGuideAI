@@ -1,132 +1,188 @@
-# 🏛️ GovGuide AI (Government Guide AI)
+# 🏛️ GovGuide AI — Government Scheme Eligibility Portal
 
-**GovGuide AI** is an intelligent citizen empowerment portal built to help individuals and families navigate public welfare schemes, check real-time eligibility, generate customized document checklists, and query schemes using multi-language conversational AI.
+**GovGuide AI** is a bilingual citizen empowerment web portal that helps Indian individuals and families discover eligible government welfare schemes, understand document requirements, track applications, and get AI-assisted guidance — all in one place.
+
+> 🎓 Final Year College Project | Tamil Nadu, India
 
 ---
 
 ## 🌟 Key Features
 
 1. **⚡ Instant Eligibility Evaluator**
-   - Evaluates citizen profiles against national and state criteria (Age, Household Income, Occupation, Gender, Social Category, and Location).
-   - Generates Match Scores (%) and highlights met criteria vs. disqualifying factors.
+   - Evaluates citizen profiles against 22 central government schemes.
+   - Checks Age, Household Income, Occupation, Gender, Social Category, and Location.
+   - Generates Match Scores (%) and highlights passed criteria vs. blocking factors.
 
-2. **📄 Document Readiness & Checklist Generator**
-   - Breaks down mandatory vs. optional paperwork for each scheme.
-   - Shows acceptable alternatives (e.g. NFSA / Ration Card alternatives, Land record equivalents).
-   - Dynamic **Application Readiness Meter** with single-click print support.
+2. **📄 Document Readiness Checklist**
+   - Lists mandatory documents per eligible scheme.
+   - Explains *why* each document is needed and *how to obtain* it.
+   - Shows official government portal links and helpline numbers.
 
-3. **🤖 Intelligent Conversational AI Assistant**
-   - Natural language scheme search, eligibility queries, and step-by-step application advice.
-   - **Zero-Dependency Smart Fallback Engine**: Works right out of the box with built-in RAG semantic matching without requiring paid API keys.
-   - **Cloud LLM Support**: Seamlessly connects to Google Gemini (`GEMINI_API_KEY`) or OpenAI (`OPENAI_API_KEY`) when supplied in `.env.local`.
+3. **🤖 GuideX AI Assistant**
+   - Built-in smart fallback engine — works without any paid API key.
+   - Optional Google Gemini integration via `GEMINI_API_KEY` in `.env`.
+   - Answers questions about schemes, eligibility, and documents in English or Tamil.
 
-4. **🌐 Multi-Language Localization**
-   - Instant language switching across **English**, **हिंदी (Hindi)**, **தமிழ் (Tamil)**, **తెలుగు (Telugu)**, **বাংলা (Bengali)**, **मराठी (Marathi)**, and **Español**.
+4. **🌐 Bilingual Interface (English & Tamil)**
+   - Full UI translation across Dashboard, Home, Login, and Register pages.
+   - Language preference saved in `localStorage` and persists across all pages.
+   - Scheme names, document names, action plan steps — all translated.
 
-5. **🔍 Comprehensive Welfare Directory**
-   - Categorized by **Agriculture**, **Healthcare**, **Education**, **Housing**, **Business & MSME**, **Social Welfare**, and **Women & Child**.
-   - Direct links to official government portals (`pmkisan.gov.in`, `beneficiary.nha.gov.in`, `scholarships.gov.in`, `udyamimitra.in`, etc.) and verified toll-free helplines.
+5. **📊 Application Lifecycle Tracker**
+   - Track application status: Ready → Submitted → Under Review → Approved / Rejected.
+   - User-managed progress tracking with official Reference ID input.
+
+6. **🧮 Interactive Subsidy & EMI Calculator**
+   - Scheme-specific calculators for PMEGP, MUDRA, PMAY, PM SVANidhi.
+   - Real-time subsidy %, own contribution, and EMI calculation with sliders.
+
+7. **🎴 3D Digital Beneficiary Card**
+   - Mouse-parallax 3D card with flip animation showing citizen profile summary.
+   - Front: name, category, state, occupation. Back: barcode, QR, helplines.
+
+8. **🔍 "Why Am I Not Eligible?" Explainer**
+   - Collapsible card showing exactly which conditions blocked eligibility.
+   - Actionable fix suggestions for each blocking reason.
+
+9. **🔊 Voice Readout (Web Speech API)**
+   - Scheme names, benefits, and document lists can be read aloud.
+   - Uses Tamil and Indian English voices where available.
 
 ---
 
 ## 🛠️ Tech Stack
 
-- **Framework**: [Next.js 14+](https://nextjs.org/) (App Router, Server & Client Components)
-- **Language**: TypeScript
-- **Styling**: Tailwind CSS & Lucide Icons
-- **AI / RAG**: Built-in Scheme Matching Engine + Google Gemini / OpenAI API integration
-- **State & Storage**: Client-side reactive state & Next.js API Routes
+| Layer | Technology |
+|---|---|
+| Frontend | React 18 + Vite |
+| Backend | FastAPI (Python 3.11+) |
+| Database | SQLite (via SQLAlchemy) |
+| Styling | Custom CSS (no Tailwind) |
+| Icons | Lucide React |
+| AI Chat | Google Gemini API / Built-in RAG fallback |
+| Auth | JWT (python-jose) + bcrypt |
 
 ---
 
 ## 📁 Project Structure
 
-```text
+```
 GOVGUIDEAI/
-├── app/
-│   ├── api/
-│   │   └── chat/
-│   │       └── route.ts            # AI Chat endpoint (Gemini / OpenAI / Smart Engine)
-│   ├── globals.css                 # Tailwind directives & print styles
-│   ├── layout.tsx                  # Root layout & SEO metadata
-│   └── page.tsx                    # Main portal page
-├── components/
-│   ├── Navbar.tsx                  # Header with language switcher & chat trigger
-│   ├── Hero.tsx                    # Hero banner with fast search & metrics
-│   ├── EligibilityChecker.tsx      # Interactive citizen profile calculator
-│   ├── SchemeCatalog.tsx           # Filterable scheme directory
-│   ├── DocumentChecklist.tsx       # Document verification & readiness meter
-│   ├── SchemeModal.tsx             # Detail popup modal with steps & helpline
-│   ├── ChatAssistant.tsx           # Floating AI drawer with quick questions
-│   └── Footer.tsx                  # Government portal style footer & helplines
-├── data/
-│   └── schemes.ts                  # Schemes database with criteria, documents & steps
-├── lib/
-│   ├── matcher.ts                  # Eligibility evaluator & search algorithms
-│   ├── translations.ts             # Multi-language dictionary
-│   └── types.ts                    # TypeScript domain definitions
-├── .env.example                    # Sample environment variables
-├── package.json                    # Project dependencies & scripts
-├── tsconfig.json                   # TypeScript configuration
-├── tailwind.config.js              # Tailwind theme extensions
-└── README.md                       # Documentation
+├── frontend/                        # React + Vite frontend
+│   ├── src/
+│   │   ├── pages/
+│   │   │   ├── Home.jsx             # Landing page
+│   │   │   ├── Login.jsx            # Login page
+│   │   │   ├── Register.jsx         # Registration page
+│   │   │   ├── Dashboard.jsx        # Main app dashboard
+│   │   │   └── Dashboard.css        # Dashboard styles
+│   │   ├── components/
+│   │   │   ├── AudioReaderButton.jsx       # Voice readout button
+│   │   │   ├── SubsidyCalculator.jsx       # EMI & subsidy calculator
+│   │   │   ├── DigitalBeneficiaryCard.jsx  # 3D beneficiary card
+│   │   │   └── EligibilityExplainerCard.jsx # Why not eligible explainer
+│   │   └── utils/
+│   │       ├── translations.js      # English + Tamil UI strings
+│   │       ├── contentTranslations.js # Scheme/doc bilingual dictionary
+│   │       └── speechHelper.js      # Web Speech API helper
+│   ├── index.html
+│   ├── vite.config.js
+│   └── package.json
+│
+├── backend/                         # FastAPI Python backend
+│   ├── app/
+│   │   ├── main.py                  # FastAPI app entry point
+│   │   ├── models.py                # SQLAlchemy models
+│   │   ├── database.py              # DB connection
+│   │   ├── agents/
+│   │   │   └── eligibility_agent.py # Scheme eligibility rules engine
+│   │   └── routers/
+│   │       ├── auth.py              # Login / Register endpoints
+│   │       ├── schemes.py           # Scheme matching API
+│   │       └── chat.py              # GuideX AI chat endpoint
+│   ├── seed_schemes.py              # 22 government schemes seed data
+│   └── requirements.txt
+│
+├── .gitignore
+└── README.md
 ```
 
 ---
 
 ## 🚀 Getting Started
 
-### 1. Install Dependencies
-Open PowerShell or your preferred terminal in the project directory:
+### Prerequisites
+- Python 3.11+
+- Node.js 18+
+
+### 1. Backend Setup
+
 ```bash
-npm install
+cd backend
+python -m venv venv
+venv\Scripts\activate        # Windows
+pip install -r requirements.txt
+python seed_schemes.py       # Seed the 22 government schemes
+uvicorn app.main:app --host 127.0.0.1 --port 8000 --reload
 ```
 
-### 2. Configure Environment Variables (Optional)
-If you want to use Google Gemini or OpenAI for AI chat, copy `.env.example` to `.env.local`:
+Backend runs at: **http://127.0.0.1:8000**
+
+### 2. Frontend Setup
+
 ```bash
-cp .env.example .env.local
+cd frontend
+npm install
+npm run dev
 ```
-Add your API key (if blank, the system automatically uses the high-precision built-in RAG engine):
+
+Frontend runs at: **http://localhost:5173**
+
+### 3. (Optional) AI Chat with Gemini
+
+Create a `.env` file in the `backend/` folder:
+
 ```env
 GEMINI_API_KEY=your_gemini_api_key_here
 ```
 
-### 3. Start the Development Server
-```bash
-npm run dev
-```
-
-Open your browser and visit:
-👉 **[http://localhost:3000](http://localhost:3000)**
+If left blank, the built-in keyword-based RAG engine handles all chat queries automatically.
 
 ---
 
-## 💡 How to Add New Schemes
+## 🗃️ Government Schemes Covered (22 Schemes)
 
-Open [`data/schemes.ts`](file:///c:/Users/admin/Desktop/GOVGUIDEAI/data/schemes.ts) and add a new entry to `SCHEMES_DATABASE`:
+| Category | Schemes |
+|---|---|
+| Agriculture | PM-KISAN, DAY-NRLM |
+| Business & MSME | PMEGP, PMMY, Stand-Up India, SISFS, PM SVANidhi |
+| Education | PM-USP, Pre-Matric Scholarship, Post-Matric Scholarship, PMKVY, NAPS |
+| Healthcare | Ayushman Bharat (PMJAY) |
+| Housing | PMAY-U, PMAY-G |
+| Insurance | PMJJBY, PMSBY |
+| Pension | APY, IGNOAPS |
+| Women & Child | SSY, PMMVY, AAY |
 
-```typescript
-{
-  id: 'scheme-id',
-  name: 'Scheme Full Name',
-  shortName: 'Short Name',
-  category: 'Agriculture', // or Healthcare, Education, Housing, etc.
-  ministry: 'Name of Ministry',
-  description: 'Detailed description...',
-  targetAudience: ['Farmer'],
-  benefits: ['Benefit 1', 'Benefit 2'],
-  maxIncomeLimit: 250000,
-  minAge: 18,
-  requiredDocuments: [
-    { id: 'aadhaar', name: 'Aadhaar Card', purpose: 'Identity proof', mandatory: true }
-  ],
-  stepsToApply: ['Step 1...', 'Step 2...'],
-  portalUrl: 'https://official-portal.gov.in',
-  helpline: '1800-XXX-XXXX',
-  tags: ['keyword1', 'keyword2'],
-  processingTime: '15-30 days'
-}
-```
+---
 
-The eligibility checker, search filter, and document checklist generator will automatically pick up the new scheme without any extra code changes!
+## 🌐 Language Support
+
+| Language | Status |
+|---|---|
+| English | ✅ Fully implemented |
+| Tamil (தமிழ்) | ✅ Fully implemented |
+
+---
+
+## 👥 Team
+
+| Name | Role |
+|---|---|
+| [Your Name] | Full Stack Development |
+| [Friend's Name] | [Their contribution] |
+
+---
+
+## 📜 License
+
+This project is built for academic purposes as a final year college project.
