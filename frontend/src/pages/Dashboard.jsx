@@ -1512,7 +1512,13 @@ function Dashboard() {
                                       </span>
                                       {doc.priority && (
                                         <span className={`doc-priority-badge priority-${doc.priority.toLowerCase()}`}>
-                                          {doc.priority}
+                                          {lang === "ta"
+                                            ? (doc.priority.toLowerCase() === "high"
+                                                ? "முக்கியம்"
+                                                : doc.priority.toLowerCase() === "medium"
+                                                ? "நடுத்தரம்"
+                                                : "குறைவு")
+                                            : doc.priority}
                                         </span>
                                       )}
                                     </div>
