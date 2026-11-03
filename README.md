@@ -123,7 +123,7 @@ python -m venv venv
 venv\Scripts\activate        # Windows
 pip install -r requirements.txt
 python seed_schemes.py       # Seed the 22 government schemes
-uvicorn app.main:app --host 127.0.0.1 --port 8000 --reload
+python -m uvicorn app.main:app --host 127.0.0.1 --port 8000 --reload
 ```
 
 Backend runs at: **http://127.0.0.1:8000**

@@ -1651,7 +1651,13 @@ function Dashboard() {
 
                                         {priority && (
                                           <span className="action-priority">
-                                            {priority}
+                                            {lang === "ta"
+                                              ? (String(priority).toLowerCase() === "high"
+                                                  ? "முக்கியம்"
+                                                  : String(priority).toLowerCase() === "medium"
+                                                  ? "நடுத்தரம்"
+                                                  : "குறைவு")
+                                              : priority}
                                           </span>
                                         )}
                                       </div>
@@ -2003,7 +2009,7 @@ function Dashboard() {
                               target="_blank"
                               rel="noreferrer"
                             >
-                              Visit official scheme portal
+                              {lang === "ta" ? "அதிகாரப்பூர்வ அரசு இணையதளத்திற்கு செல்லவும்" : "Visit official scheme portal"}
                               <ExternalLink
                                 size={15}
                               />
@@ -2016,14 +2022,14 @@ function Dashboard() {
                             scheme.source_name) && (
                             <div className="source-info">
                               <strong>
-                                Source verification
+                                {lang === "ta" ? "அரசு தரவு சரிபார்ப்பு" : "Source verification"}
                               </strong>
 
                               <span>
-                                {scheme.source_name ||
+                                {tr(scheme.source_name, lang) ||
                                   "Official source"}
                                 {scheme.verified_on
-                                  ? ` · Verified ${scheme.verified_on}`
+                                  ? (lang === "ta" ? ` · சரிபார்க்கப்பட்டது ${scheme.verified_on}` : ` · Verified ${scheme.verified_on}`)
                                   : ""}
                               </span>
 
@@ -2035,7 +2041,7 @@ function Dashboard() {
                                   target="_blank"
                                   rel="noreferrer"
                                 >
-                                  View source
+                                  {lang === "ta" ? "மூலத்தை பார்க்க" : "View source"}
                                   <ExternalLink
                                     size={13}
                                   />

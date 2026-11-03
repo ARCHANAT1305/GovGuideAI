@@ -1,9 +1,7 @@
 import React, { useState, useRef } from "react";
 import {
-  RotateCw,
   ShieldCheck,
   QrCode,
-  Printer,
   Sparkles,
   CreditCard,
   Landmark,
@@ -79,11 +77,6 @@ export default function DigitalBeneficiaryCard({
     setIsFlipped((prev) => !prev);
   };
 
-  const handlePrint = (e) => {
-    e?.stopPropagation();
-    window.print();
-  };
-
   return (
     <div className="beneficiary-card-wrapper">
       <div className="beneficiary-card-top-bar">
@@ -98,28 +91,6 @@ export default function DigitalBeneficiaryCard({
             <Sparkles size={13} />
             {lang === "ta" ? "3D சுழற்சி & திருப்புதல்" : "3D Parallax & Flip"}
           </span>
-        </div>
-
-        <div className="card-top-actions">
-          <button
-            type="button"
-            className="card-action-btn flip-btn"
-            onClick={toggleFlip}
-            title="Flip to back / அட்டையை திருப்பவும்"
-          >
-            <RotateCw size={14} />
-            <span>{lang === "ta" ? "அட்டையை திருப்புக" : "Flip Card"}</span>
-          </button>
-
-          <button
-            type="button"
-            className="card-action-btn print-btn"
-            onClick={handlePrint}
-            title="Print card"
-          >
-            <Printer size={14} />
-            <span>{lang === "ta" ? "அச்சிடு" : "Print"}</span>
-          </button>
         </div>
       </div>
 
