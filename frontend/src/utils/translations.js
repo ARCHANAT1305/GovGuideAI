@@ -167,6 +167,17 @@ export const translations = {
     lightMode: "Light Mode",
     themeToggle: "Theme",
     langToggle: "Language",
+    
+    // Bottom Feature Cards
+    featureSmartMatchingTitle: "Smart Matching",
+    featureSmartMatchingDesc: "Compare your profile with relevant government scheme conditions.",
+    featureMissingInfoTitle: "Missing Information",
+    featureMissingInfoDesc: "Understand what information or documents may still be required.",
+    featureActionPlanTitle: "Action Plan",
+    featureActionPlanDesc: "Follow personalized steps instead of searching through complicated scheme information.",
+    chatThinking: "Thinking…",
+    savingStatus: "Saving...",
+    updatingStatus: "Updating...",
 
     // Home Page
     homeNavHome: "Home",
@@ -430,6 +441,17 @@ export const translations = {
     lightMode: "லைட் மோட் (Light)",
     themeToggle: "தோற்றம்",
     langToggle: "மொழி",
+    
+    // Bottom Feature Cards
+    featureSmartMatchingTitle: "தகுதி பொருத்தம் (Smart Matching)",
+    featureSmartMatchingDesc: "உங்கள் சுயவிவரத்தை அரசு திட்டங்களின் தகுதி விதிகளுடன் ஒப்பிட்டு உடனடியாக அறியுங்கள்.",
+    featureMissingInfoTitle: "விடுபட்ட தகவல்கள் (Missing Information)",
+    featureMissingInfoDesc: "திட்டங்களுக்கு விண்ணப்பிக்க இன்னும் என்ன தகவல்கள் அல்லது ஆவணங்கள் தேவை என்பதை அறியலாம்.",
+    featureActionPlanTitle: "செயல் திட்டம் (Action Plan)",
+    featureActionPlanDesc: "சிக்கலான அரசு விதிகளில் அலையாமல் உங்களுக்கான எளிய நேரடி வழிமுறைகளைப் பின்பற்றுங்கள்.",
+    chatThinking: "பதிலை சிந்திக்கிறது…",
+    savingStatus: "சேமிக்கிறது...",
+    updatingStatus: "புதுப்பிக்கிறது...",
 
     // Home Page
     homeNavHome: "முகப்பு (Home)",

@@ -1802,7 +1802,7 @@ function Dashboard() {
                                           </div>
                                         )}
                                         <div className="tracking-detail-item">
-                                          <span>Status:</span>
+                                          <span>{t.statusPrefix}:</span>
                                           <strong className={`status-tag status-${currentTrackStatus}`}>
                                             {currentTrackStatus.replace(/_/g, ' ').toUpperCase()}
                                           </strong>
@@ -1852,7 +1852,7 @@ function Dashboard() {
                                                 )
                                               }
                                             >
-                                              {isUpdating ? "Saving..." : t.markAsSubmitted}
+                                              {isUpdating ? t.savingStatus : t.markAsSubmitted}
                                             </button>
                                           </div>
                                         </div>
@@ -1876,7 +1876,7 @@ function Dashboard() {
                                             disabled={isUpdating}
                                             onClick={() => handleUpdateApplicationStatus(scheme.scheme_id, "under_review")}
                                           >
-                                            {isUpdating ? "Updating..." : t.updateToReview}
+                                            {isUpdating ? t.updatingStatus : t.updateToReview}
                                           </button>
                                         </div>
                                       )}
@@ -1900,7 +1900,7 @@ function Dashboard() {
                                               disabled={isUpdating}
                                               onClick={() => handleUpdateApplicationStatus(scheme.scheme_id, "approved")}
                                             >
-                                              {isUpdating ? "Updating..." : t.markAsApproved}
+                                              {isUpdating ? t.updatingStatus : t.markAsApproved}
                                             </button>
                                             <button
                                               type="button"
@@ -1908,7 +1908,7 @@ function Dashboard() {
                                               disabled={isUpdating}
                                               onClick={() => handleUpdateApplicationStatus(scheme.scheme_id, "rejected")}
                                             >
-                                              {isUpdating ? "Updating..." : t.markAsRejected}
+                                              {isUpdating ? t.updatingStatus : t.markAsRejected}
                                             </button>
                                           </div>
                                         </div>
@@ -2076,14 +2076,8 @@ function Dashboard() {
               />
             </div>
 
-            <h3>
-              Smart Matching
-            </h3>
-
-            <p>
-              Compare your profile with relevant
-              government scheme conditions.
-            </p>
+            <h3>{t.featureSmartMatchingTitle || "Smart Matching"}</h3>
+            <p>{t.featureSmartMatchingDesc || "Compare your profile with relevant government scheme conditions."}</p>
           </div>
 
           <div className="feature-card">
@@ -2094,14 +2088,8 @@ function Dashboard() {
               />
             </div>
 
-            <h3>
-              Missing Information
-            </h3>
-
-            <p>
-              Understand what information or documents
-              may still be required.
-            </p>
+            <h3>{t.featureMissingInfoTitle || "Missing Information"}</h3>
+            <p>{t.featureMissingInfoDesc || "Understand what information or documents may still be required."}</p>
           </div>
 
           <div className="feature-card">
@@ -2112,14 +2100,8 @@ function Dashboard() {
               />
             </div>
 
-            <h3>
-              Action Plan
-            </h3>
-
-            <p>
-              Follow personalized steps instead of
-              searching through complicated scheme information.
-            </p>
+            <h3>{t.featureActionPlanTitle || "Action Plan"}</h3>
+            <p>{t.featureActionPlanDesc || "Follow personalized steps instead of searching through complicated scheme information."}</p>
           </div>
         </section>
       </main>
@@ -2192,7 +2174,7 @@ function Dashboard() {
                 <span className="chat-bot-icon">
                   <MessageCircle size={14} strokeWidth={1.8} />
                 </span>
-                <span className="chat-msg-text chat-typing">Thinking…</span>
+                <span className="chat-msg-text chat-typing">{t.chatThinking || "Thinking…"}</span>
               </div>
             )}
           </div>
