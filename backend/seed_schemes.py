@@ -1035,15 +1035,14 @@ real_schemes = [
 ]
 
 
-# Add all schemes
-db.add_all(real_schemes)
-# Collect names before closing session
-scheme_names = [s.name for s in real_schemes]
+# Add schemes only if the database is empty
+existing_count = db.query(Scheme).count()
 
-db.commit()
+if existing_count == 0:
+    db.add_all(real_schemes)
+    db.commit()
+    print(f"Successfully added {len(real_schemes)} schemes!")
+else:
+    print(f"Database already contains {existing_count} schemes. Skipping.")
+
 db.close()
-
-print(f"Done! Successfully added {len(scheme_names)} government schemes to the database!")
-print("\nSchemes added:")
-for i, name in enumerate(scheme_names, 1):
-    print(f"  {i:2}. {name[:70]}")
