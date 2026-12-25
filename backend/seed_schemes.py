@@ -1034,7 +1034,6 @@ real_schemes = [
     ),
 ]
 
-
 # Add schemes only if the database is empty
 existing_count = db.query(Scheme).count()
 
