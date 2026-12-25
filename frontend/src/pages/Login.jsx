@@ -1,12 +1,13 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { Check, Landmark, Globe } from "lucide-react";
+import { Check, Landmark, Globe, Eye, EyeOff, ArrowLeft } from "lucide-react";
 import { translations } from "../utils/translations";
 import "./Login.css";
 
 function Login() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
   const [lang, setLang] = useState(() => localStorage.getItem("govguide_lang") || "en");
@@ -49,7 +50,7 @@ function Login() {
   };
 
   return (
-    <div className="login-page">
+    <div className={`login-page ${lang === "ta" ? "lang-ta" : ""}`}>
       {/* Language Selector — top right corner */}
       <div className="auth-lang-bar">
         <Globe size={14} className="auth-lang-icon" />
@@ -65,12 +66,12 @@ function Login() {
       </div>
 
       <div className="login-left">
-        <div className="login-brand">
+        <Link to="/" className="login-brand auth-brand-link">
           <span className="brand-icon">
             <Landmark aria-hidden="true" size={21} strokeWidth={1.7} />
           </span>
           <span>GovGuide</span>
-        </div>
+        </Link>
 
         <div className="login-content">
           <span className="eyebrow eyebrow-light">{t.loginSecureAccess}</span>
@@ -96,6 +97,11 @@ function Login() {
 
       <div className="login-right">
         <div className="login-card">
+          <Link to="/" className="auth-back-link">
+            <ArrowLeft size={15} strokeWidth={2} />
+            <span>{lang === "ta" ? "முகப்புக்குத் திரும்பு" : "Back to Home"}</span>
+          </Link>
+
           <div className="login-heading">
             <h2>{t.loginTitle}</h2>
             <p>{t.loginSubtitle}</p>
@@ -118,13 +124,23 @@ function Login() {
                 <label>{t.loginPassword}</label>
                 <span>{t.loginForgot}</span>
               </div>
-              <input
-                type="password"
-                placeholder={t.loginPasswordPlaceholder}
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                required
-              />
+              <div className="password-input-wrapper">
+                <input
+                  type={showPassword ? "text" : "password"}
+                  placeholder={t.loginPasswordPlaceholder}
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  required
+                />
+                <button
+                  type="button"
+                  className="password-toggle-btn"
+                  onClick={() => setShowPassword((prev) => !prev)}
+                  aria-label={showPassword ? "Hide password" : "Show password"}
+                >
+                  {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+                </button>
+              </div>
             </div>
 
             <div className="remember-row">

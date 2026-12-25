@@ -15,7 +15,7 @@ function Home() {
   };
 
   return (
-    <div className="home-page">
+    <div className={`home-page ${lang === "ta" ? "lang-ta" : ""}`}>
       <header className="topbar">
         <div className="brand-wrap">
           <div className="brand-mark">

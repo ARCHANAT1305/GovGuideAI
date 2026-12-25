@@ -1019,3 +1019,55 @@ select:focus-visible {
     transition-duration: 0.01ms !important;
   }
 }
+
+
+/* =========================================================
+   TAMIL TYPOGRAPHY & OVERFLOW FIXES
+   ========================================================= */
+.hero-copy,
+.hero-panel {
+  min-width: 0;
+}
+
+.hero-copy h1 {
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+.panel-row div {
+  min-width: 0;
+  overflow: hidden;
+}
+
+.panel-row strong {
+  display: block;
+  overflow-wrap: break-word;
+}
+
+.home-page.lang-ta .hero-section {
+  grid-template-columns: minmax(0, 1.15fr) minmax(300px, 0.85fr);
+  gap: 44px;
+}
+
+.home-page.lang-ta .hero-copy h1 {
+  font-size: clamp(1.9rem, 2.9vw, 2.65rem);
+  line-height: 1.38;
+  max-width: 100%;
+}
+
+.home-page.lang-ta .panel-row strong {
+  font-size: 0.94rem;
+  line-height: 1.35;
+}
+
+.login-page.lang-ta .login-content h1,
+.register-page.lang-ta .register-content h1 {
+  font-size: clamp(1.9rem, 2.8vw, 2.65rem);
+  line-height: 1.35;
+}
+
+.login-page.lang-ta .login-heading h2,
+.register-page.lang-ta .register-heading h2 {
+  font-size: 1.75rem;
+  line-height: 1.35;
+}

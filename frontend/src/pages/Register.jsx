@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { Check, Landmark, Eye, EyeOff, Globe } from "lucide-react";
+import { Check, Landmark, Eye, EyeOff, Globe, ArrowLeft } from "lucide-react";
 import { translations } from "../utils/translations";
 import "./Register.css";
 
@@ -87,7 +87,7 @@ function Register() {
   };
 
   return (
-    <div className="register-page">
+    <div className={`register-page ${lang === "ta" ? "lang-ta" : ""}`}>
       {/* Language Selector — top right corner */}
       <div className="auth-lang-bar">
         <Globe size={14} className="auth-lang-icon" />
@@ -103,12 +103,12 @@ function Register() {
       </div>
 
       <div className="register-left">
-        <div className="register-brand">
+        <Link to="/" className="register-brand auth-brand-link">
           <span className="brand-icon">
             <Landmark aria-hidden="true" size={21} strokeWidth={1.7} />
           </span>
           <span>GovGuide</span>
-        </div>
+        </Link>
 
         <div className="register-content">
           <span className="eyebrow eyebrow-light">{t.registerEyebrow}</span>
@@ -134,6 +134,11 @@ function Register() {
 
       <div className="register-right">
         <div className="register-card">
+          <Link to="/" className="auth-back-link">
+            <ArrowLeft size={15} strokeWidth={2} />
+            <span>{lang === "ta" ? "முகப்புக்குத் திரும்பு" : "Back to Home"}</span>
+          </Link>
+
           <div className="register-heading">
             <h2>{t.registerTitle}</h2>
             <p>{t.registerSubtitle}</p>
