@@ -1044,20 +1044,87 @@ select:focus-visible {
   overflow-wrap: break-word;
 }
 
-.home-page.lang-ta .hero-section {
-  grid-template-columns: minmax(0, 1.15fr) minmax(300px, 0.85fr);
-  gap: 44px;
-}
+@media (min-width: 701px) {
+  .home-page.lang-ta .hero-section {
+    grid-template-columns: minmax(0, 1.15fr) minmax(300px, 0.85fr);
+    gap: 44px;
+  }
 
-.home-page.lang-ta .hero-copy h1 {
-  font-size: clamp(1.9rem, 2.9vw, 2.65rem);
-  line-height: 1.38;
-  max-width: 100%;
+  .home-page.lang-ta .hero-copy h1 {
+    font-size: clamp(1.9rem, 2.9vw, 2.65rem);
+    line-height: 1.38;
+    max-width: 100%;
+  }
 }
 
 .home-page.lang-ta .panel-row strong {
   font-size: 0.94rem;
   line-height: 1.35;
+}
+
+@media (max-width: 700px) {
+  .home-page.lang-ta .hero-section {
+    grid-template-columns: 1fr;
+    gap: 28px;
+    padding-top: 28px;
+  }
+
+  .home-page.lang-ta .hero-copy h1 {
+    font-size: clamp(1.6rem, 6.2vw, 2.2rem);
+    line-height: 1.42;
+    max-width: 100%;
+    margin: 16px 0 14px;
+    word-break: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .home-page.lang-ta .hero-copy p {
+    font-size: 0.98rem;
+    line-height: 1.65;
+    max-width: 100%;
+  }
+
+  .home-page.lang-ta .hero-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .home-page.lang-ta .primary-button,
+  .home-page.lang-ta .secondary-button {
+    width: 100%;
+    white-space: normal;
+    text-align: center;
+    padding: 12px 16px;
+    line-height: 1.35;
+  }
+
+  .home-page.lang-ta .topbar {
+    flex-direction: column;
+    align-items: center;
+    height: auto;
+    padding: 14px 0 12px;
+    gap: 10px;
+  }
+
+  .home-page.lang-ta .nav-links {
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 4px;
+  }
+
+  .home-page.lang-ta .nav-links a {
+    padding: 6px 10px;
+    font-size: 0.85rem;
+  }
+
+  .home-page.lang-ta .hero-stats {
+    gap: 12px;
+  }
+
+  .home-page.lang-ta .hero-stats span {
+    font-size: 0.72rem;
+    line-height: 1.3;
+  }
 }
 
 .login-page.lang-ta .login-content h1,
@@ -1070,4 +1137,62 @@ select:focus-visible {
 .register-page.lang-ta .register-heading h2 {
   font-size: 1.75rem;
   line-height: 1.35;
+}
+
+/* Interactive Chat Mic & Listen controls */
+.chat-mic-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  border: 1px solid var(--civic-line);
+  border-radius: 50%;
+  background: #fff;
+  color: var(--civic-green);
+  cursor: pointer;
+  transition: background-color 150ms ease, color 150ms ease, transform 150ms ease;
+}
+
+.chat-mic-btn:hover:not(:disabled) {
+  background: #eaf1ee;
+}
+
+.chat-mic-btn.is-listening {
+  background: var(--civic-red);
+  border-color: var(--civic-red);
+  color: #fff;
+  animation: micPulse 1.1s infinite ease-in-out;
+}
+
+@keyframes micPulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.08); }
+}
+
+.chat-msg-content {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.chat-speak-btn {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border: 1px solid var(--civic-line);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--civic-green);
+  font-size: 0.72rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.chat-speak-btn:hover {
+  background: #eaf1ee;
 }

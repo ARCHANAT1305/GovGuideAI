@@ -116,50 +116,75 @@ def find_relevant_schemes(message, schemes):
     return [item[1] for item in matches]
 
 
-def build_scheme_response(scheme, user=None):
+def is_tamil_request(message, lang="en"):
+    if str(lang or "").lower().startswith("ta"):
+        return True
+    # Auto-detect Tamil Unicode script in the user's message
+    return bool(re.search(r"[\u0B80-\u0BFF]", clean_text(message)))
+
+
+def build_scheme_response(scheme, user=None, lang="en"):
     """
     Create a detailed, grounded response with eligibility personalization if user exists.
+    Supports English ('en') and Tamil ('ta').
     """
+    is_ta = str(lang or "").lower().startswith("ta")
     lines = [f"### {scheme.name}"]
 
     if scheme.description:
         lines.append(f"{scheme.description}")
 
     if scheme.benefits:
-        lines.append(f"\n**💡 Key Benefits:**\n{scheme.benefits}")
+        label = "**💡 முக்கிய நன்மைகள்:**" if is_ta else "**💡 Key Benefits:**"
+        lines.append(f"\n{label}\n{scheme.benefits}")
 
     if scheme.eligibility_rules:
-        lines.append(f"\n**📋 Who is Eligible?**\n{scheme.eligibility_rules}")
+        label = "**📋 யார் தகுதியானவர்கள்?**" if is_ta else "**📋 Who is Eligible?**"
+        lines.append(f"\n{label}\n{scheme.eligibility_rules}")
 
     if scheme.documents:
-        lines.append(f"\n**📄 Required Documents:**\n{scheme.documents}")
+        label = "**📄 தேவையான ஆவணங்கள்:**" if is_ta else "**📄 Required Documents:**"
+        lines.append(f"\n{label}\n{scheme.documents}")
 
     if scheme.official_url:
-        lines.append(f"\n**🔗 Official Portal:** [{scheme.official_url}]({scheme.official_url})")
+        label = "**🔗 அதிகாரப்பூர்வ இணையதளம்:**" if is_ta else "**🔗 Official Portal:**"
+        lines.append(f"\n{label} [{scheme.official_url}]({scheme.official_url})")
 
     # User personalized highlight if profile is loaded
     if user:
         user_notes = []
         if scheme.occupation and scheme.occupation.lower() not in ["all", "any"]:
             if clean_text(user.occupation).lower() == scheme.occupation.lower():
-                user_notes.append(f"✓ Your occupation ({user.occupation}) directly matches this scheme.")
+                if is_ta:
+                    user_notes.append(f"✓ உங்கள் தொழில் ({user.occupation}) இந்தத் திட்டத்திற்குப் பொருந்துகிறது.")
+                else:
+                    user_notes.append(f"✓ Your occupation ({user.occupation}) directly matches this scheme.")
             else:
-                user_notes.append(f"ℹ This scheme targets: {scheme.occupation} (Your profile: {user.occupation or 'Not specified'}).")
+                if is_ta:
+                    user_notes.append(f"ℹ இந்தத் திட்டம்: {scheme.occupation} பிரிவினருக்கு (உங்கள் சுயவிவரம்: {user.occupation or 'குறிப்பிடப்படவில்லை'}).")
+                else:
+                    user_notes.append(f"ℹ This scheme targets: {scheme.occupation} (Your profile: {user.occupation or 'Not specified'}).")
 
         if scheme.max_income and user.annual_income:
             try:
-                # Basic income check
                 user_income_str = str(user.annual_income).replace(",", "")
                 income_num = float(re.findall(r"\d+", user_income_str)[0])
                 if income_num <= scheme.max_income:
-                    user_notes.append("✓ Your income appears to be within the ceiling.")
+                    if is_ta:
+                        user_notes.append("✓ உங்கள் ஆண்டு வருமானம் இந்தத் திட்ட வரம்புக்குள் உள்ளது.")
+                    else:
+                        user_notes.append("✓ Your income appears to be within the ceiling.")
             except Exception:
                 pass
 
         if user_notes:
-            lines.append("\n**👤 Profile Match Insight:**\n" + "\n".join(user_notes))
+            heading = "**👤 உங்கள் சுயவிவரப் பொருத்தம்:**" if is_ta else "**👤 Profile Match Insight:**"
+            lines.append(f"\n{heading}\n" + "\n".join(user_notes))
 
-    lines.append("\n*Please verify final guidelines on the official portal before applying.*")
+    if is_ta:
+        lines.append("\n*விண்ணப்பிக்கும் முன் அதிகாரப்பூர்வ இணையதளத்தில் இறுதி விதிமுறைகளைச் சரிபார்க்கவும்.*")
+    else:
+        lines.append("\n*Please verify final guidelines on the official portal before applying.*")
     return "\n".join(lines)
 
 
@@ -199,15 +224,21 @@ def call_llm_if_available(system_prompt, user_query):
     return None
 
 
-def answer_chat_message(message, schemes, user=None):
+def answer_chat_message(message, schemes, user=None, lang="en"):
     """
-    Main GuideX AI conversational RAG engine.
+    Main GuideX AI conversational RAG engine with English & Tamil support.
     """
     message_lower = clean_text(message).lower()
+    is_ta = is_tamil_request(message, lang)
+    reply_lang = "ta" if is_ta else "en"
 
     if not message_lower:
         return {
-            "message": "Please ask a question about government schemes, eligibility, documents, or application procedures.",
+            "message": (
+                "அரசுத் திட்டங்கள், தகுதிகள், ஆவணங்கள் அல்லது விண்ணப்பிக்கும் முறைகள் பற்றி கேட்கலாம்."
+                if is_ta else
+                "Please ask a question about government schemes, eligibility, documents, or application procedures."
+            ),
             "intent": "unknown",
             "schemes": []
         }
@@ -216,11 +247,11 @@ def answer_chat_message(message, schemes, user=None):
     greetings = ["hi", "hello", "hey", "hai", "good morning", "good afternoon", "good evening", "namaste", "வணக்கம்", "vanakkam"]
     if message_lower in greetings:
         user_name = f" {user.name}" if user and user.name else ""
-        if "வணக்கம்" in message_lower or "vanakkam" in message_lower:
+        if is_ta or "வணக்கம்" in message_lower or "vanakkam" in message_lower:
             return {
                 "message": (
                     f"வணக்கம்{user_name}! நான் GuideX AI. "
-                    "22+ மத்திய அரசு நலத்திட்டங்கள், தகுதிகள், தேவையான ஆவணங்கள் "
+                    "22 மத்திய அரசு நலத்திட்டங்கள், தகுதிகள், தேவையான ஆவணங்கள் "
                     "மற்றும் விண்ணப்பிக்கும் வழிமுறைகளை அறிய என்னிடம் கேட்கலாம். "
                     "உங்களுக்கு என்ன உதவி தேவை?"
                 ),
@@ -230,7 +261,7 @@ def answer_chat_message(message, schemes, user=None):
         return {
             "message": (
                 f"Hello{user_name}! I'm GuideX AI, your GovGuide assistant. "
-                "I can help you explore 22+ central schemes, verify eligibility criteria, "
+                "I can help you explore 22 central schemes, verify eligibility criteria, "
                 "identify required documents, and guide your application steps. "
                 "What kind of scheme or support are you looking for?"
             ),
@@ -259,11 +290,18 @@ def answer_chat_message(message, schemes, user=None):
         if user:
             user_info = f"User Profile: Age={user.age}, State={user.state}, Occupation={user.occupation}, Category={user.category}, Income={user.annual_income}"
 
+        lang_instruction = (
+            "IMPORTANT: Reply completely in simple, clear, everyday Tamil (தமிழ்). Keep official scheme acronyms like PM-KISAN, PMEGP, PM-USP, and URLs in English."
+            if is_ta else
+            "Reply clearly in simple English."
+        )
+
         system_prompt = (
             "You are GuideX AI, the official government scheme assistant inside GovGuide. "
             "Answer the citizen's query accurately using ONLY the provided scheme knowledge context and profile details. "
             "Keep answers well-structured with clear bullet points for benefits, eligibility, and links. "
-            "Do not fabricate schemes not present in the context.\n\n"
+            "Do not fabricate schemes not present in the context.\n"
+            f"{lang_instruction}\n\n"
             f"{user_info}\n\n"
             f"Knowledge Base Schemes:\n{knowledge_context}"
         )
@@ -277,7 +315,7 @@ def answer_chat_message(message, schemes, user=None):
             }
 
         # Grounded RAG fallback when no LLM key is configured
-        responses = [build_scheme_response(s, user=user) for s in relevant_schemes[:3]]
+        responses = [build_scheme_response(s, user=user, lang=reply_lang) for s in relevant_schemes[:3]]
         return {
             "message": "\n\n---\n\n".join(responses),
             "intent": "scheme_information",
@@ -285,7 +323,10 @@ def answer_chat_message(message, schemes, user=None):
         }
 
     # 2. Broad questions like "Am I eligible?" or "What schemes can I get?" with user profile
-    if any(q in message_lower for q in ["eligible", "eligibility", "can i apply", "what schemes", "my schemes", "which scheme"]):
+    if any(q in message_lower for q in [
+        "eligible", "eligibility", "can i apply", "what schemes", "my schemes", "which scheme",
+        "தகுதி", "என்ன திட்டம்", "எந்த திட்டம்", "கிடைக்கும்", "விண்ணப்பிக்கலாமா"
+    ]):
         if user:
             occ = clean_text(user.occupation).lower()
             matching_for_user = []
@@ -295,6 +336,16 @@ def answer_chat_message(message, schemes, user=None):
                     matching_for_user.append(s.name)
 
             sample_list = "\n".join([f"• **{name}**" for name in matching_for_user[:5]])
+            if is_ta:
+                return {
+                    "message": (
+                        f"உங்கள் சுயவிவரத்தின்படி ({user.occupation or 'குடிமகன்'}, {user.state or 'அனைத்து இந்தியா'}):\n\n"
+                        f"உங்களுக்குப் பொருந்தக்கூடிய முக்கியத் திட்டங்கள்:\n{sample_list}\n\n"
+                        "உங்கள் முழு தகுதி மதிப்பெண்ணைப் பார்க்க Dashboard-இல் **என் திட்டங்களை கண்டறி** என்பதை கிளிக் செய்யுங்கள், அல்லது இந்தத் திட்டங்களைப் பற்றி நேரடியாக என்னிடம் கேளுங்கள்!"
+                    ),
+                    "intent": "eligibility",
+                    "schemes": []
+                }
             return {
                 "message": (
                     f"Based on your profile as **{user.occupation or 'Resident'}** ({user.state or 'All India'}):\n\n"
@@ -307,6 +358,8 @@ def answer_chat_message(message, schemes, user=None):
         else:
             return {
                 "message": (
+                    "நீங்கள் தகுதியான திட்டங்களைத் துல்லியமாக அறிய, உங்கள் GovGuide சுயவிவரத்தை (தொழில், வயது, வருமானம், மாநிலம்) நிரப்பி **என் திட்டங்களை கண்டறி** என்பதை கிளிக் செய்யுங்கள்!"
+                    if is_ta else
                     "To tell you exactly what you're eligible for, please complete your GovGuide profile "
                     "(occupation, age, income, and state) and click **Find My Schemes**!"
                 ),
@@ -315,9 +368,16 @@ def answer_chat_message(message, schemes, user=None):
             }
 
     # 3. Document guidance question
-    if any(k in message_lower for k in ["document", "documents", "proof", "certificate", "papers", "aadhaar"]):
+    if any(k in message_lower for k in [
+        "document", "documents", "proof", "certificate", "papers", "aadhaar",
+        "ஆவணம்", "ஆவணங்கள்", "சான்றிதழ்", "ஆதார்"
+    ]):
         return {
             "message": (
+                "எந்தத் திட்டத்திற்குத் தேவையான ஆவணப் பட்டியலையும் நான் கூற முடியும்! "
+                "எந்தத் திட்டத்திற்கு ஆவணங்கள் தேவை? "
+                "(உதாரணம்: *PM-USP*, *PMEGP*, *PMAY*, *PM-KISAN*, அல்லது *Ayushman Bharat*)"
+                if is_ta else
                 "I can tell you the exact document checklist for any scheme! "
                 "Which scheme would you like documents for? "
                 "(For example: *PM-USP*, *PMEGP*, *PMAY Housing*, *PM-KISAN*, or *Ayushman Bharat*)"
@@ -327,9 +387,15 @@ def answer_chat_message(message, schemes, user=None):
         }
 
     # 4. Application guidance question
-    if any(k in message_lower for k in ["apply", "application", "how to apply", "registration", "portal"]):
+    if any(k in message_lower for k in [
+        "apply", "application", "how to apply", "registration", "portal",
+        "விண்ணப்பம்", "விண்ணப்பிக்க", "எப்படி விண்ணப்பிக்க"
+    ]):
         return {
             "message": (
+                "ஒரு திட்டத்திற்கு விண்ணப்பிக்க, GovGuide அதிகாரப்பூர்வ இணையதள இணைப்பையும் படிப்படியான வழிகாட்டுதலையும் வழங்கும்! "
+                "நீங்கள் விண்ணப்பிக்க விரும்பும் திட்டத்தின் பெயரைக் குறிப்பிடுங்கள் (உதாரணம்: *PMEGP*, *PM-USP*, *Mudra*)."
+                if is_ta else
                 "To apply for a scheme, GovGuide guides you with official portal links and step-by-step preparation! "
                 "Please tell me the name of the scheme you want to apply for (e.g., *PMEGP*, *PM-USP*, *Mudra loan*)."
             ),
@@ -338,6 +404,19 @@ def answer_chat_message(message, schemes, user=None):
         }
 
     # Default fallback
+    if is_ta:
+        return {
+            "message": (
+                "நான் GuideX AI. 22 மத்திய அரசுத் திட்டங்களைப் பற்றி என்னிடம் கேட்கலாம், உதாரணமாக:\n"
+                "• *\"வீட்டு வசதி திட்டங்கள் என்ன உள்ளன?\"*\n"
+                "• *\"ஆயுஷ்மான் பாரத் PMJAY என்றால் என்ன?\"*\n"
+                "• *\"PMEGP திட்டத்திற்கு என்ன ஆவணங்கள் தேவை?\"*\n"
+                "• *\"மாணவர் கல்வி உதவித்தொகை பற்றி கூறுங்கள்\"*\n"
+                "• *\"விவசாயிகளுக்கு என்ன திட்டங்கள் கிடைக்கும்?\"*"
+            ),
+            "intent": "general",
+            "schemes": []
+        }
     return {
         "message": (
             "I'm GuideX AI. You can ask me questions about any of the 22 government schemes, such as:\n"

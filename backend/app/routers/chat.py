@@ -16,6 +16,7 @@ router = APIRouter(
 class ChatRequest(BaseModel):
     message: str
     user_id: int | None = None
+    lang: str | None = "en"
 
 
 @router.post("")
@@ -23,17 +24,21 @@ def chat(
     payload: ChatRequest | None = Body(default=None),
     message: str | None = None,
     user_id: int | None = None,
+    lang: str | None = "en",
     db: Session = Depends(get_db)
 ):
     final_message = ""
     final_user_id = None
+    final_lang = "en"
 
     if payload is not None:
         final_message = payload.message
         final_user_id = payload.user_id
+        final_lang = (payload.lang or "en").lower()
     elif message is not None:
         final_message = message
         final_user_id = user_id
+        final_lang = (lang or "en").lower()
 
     schemes = (
         db.query(Scheme)
@@ -52,7 +57,8 @@ def chat(
     result = answer_chat_message(
         message=final_message,
         schemes=schemes,
-        user=user
+        user=user,
+        lang=final_lang
     )
 
     return result

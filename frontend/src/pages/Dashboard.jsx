@@ -20,9 +20,13 @@ import {
   CircleX,
   Globe,
   Calculator,
+  Mic,
+  MicOff,
+  Volume2,
 } from "lucide-react";
 import { translations } from "../utils/translations";
 import { tr } from "../utils/contentTranslations";
+import { speakText } from "../utils/speechHelper";
 import AudioReaderButton from "../components/AudioReaderButton";
 import SubsidyCalculator from "../components/SubsidyCalculator";
 import DigitalBeneficiaryCard from "../components/DigitalBeneficiaryCard";
@@ -148,6 +152,12 @@ function Dashboard() {
   const handleLangChange = (newLang) => {
     setLang(newLang);
     localStorage.setItem("govguide_lang", newLang);
+    const nextT = translations[newLang] || translations.en;
+    setChatMessages((prev) =>
+      prev.length === 1 && prev[0].role === "assistant"
+        ? [{ role: "assistant", text: nextT.chatGreeting }]
+        : prev
+    );
   };
 
   // Chat assistant state
@@ -160,6 +170,7 @@ function Dashboard() {
   ]);
   const [chatInput, setChatInput] = useState("");
   const [chatLoading, setChatLoading] = useState(false);
+  const [isListening, setIsListening] = useState(false);
 
   // Completed reminders state with localStorage persistence
   const [completedReminders, setCompletedReminders] = useState(() => {
@@ -326,6 +337,60 @@ function Dashboard() {
     }
   };
 
+  const translateChatReply = (reply, targetLang) => {
+    if (!reply || targetLang !== "ta") return reply;
+    return reply
+      .split("\n")
+      .map((line) => {
+        const trimmed = line.trim();
+        if (!trimmed || trimmed === "---") return line;
+        if (trimmed.startsWith("### ")) {
+          const title = trimmed.slice(4).trim();
+          return `### ${tr(title, "ta")}`;
+        }
+        if (trimmed.startsWith("• **") && trimmed.endsWith("**")) {
+          const inner = trimmed.slice(4, -2).trim();
+          return `• **${tr(inner, "ta")}**`;
+        }
+        return tr(trimmed, "ta");
+      })
+      .join("\n");
+  };
+
+  const handleVoiceInput = () => {
+    const SpeechRecognition =
+      window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SpeechRecognition) {
+      alert(
+        lang === "ta"
+          ? "உங்கள் உலாவி குரல் உள்ளீட்டை ஆதரிக்கவில்லை. Chrome அல்லது Edge பயன்படுத்தவும்."
+          : "Your browser does not support voice input. Please use Chrome or Edge."
+      );
+      return;
+    }
+
+    const recognition = new SpeechRecognition();
+    recognition.lang = lang === "ta" ? "ta-IN" : "en-IN";
+    recognition.interimResults = false;
+    recognition.maxAlternatives = 1;
+
+    recognition.onstart = () => setIsListening(true);
+    recognition.onresult = (event) => {
+      const transcript = event.results?.[0]?.[0]?.transcript || "";
+      if (transcript) {
+        setChatInput((prev) => (prev ? `${prev} ${transcript}` : transcript));
+      }
+    };
+    recognition.onerror = () => setIsListening(false);
+    recognition.onend = () => setIsListening(false);
+
+    try {
+      recognition.start();
+    } catch {
+      setIsListening(false);
+    }
+  };
+
   const handleChatSend = async (messageText) => {
     const text = (messageText || chatInput).trim();
     if (!text) return;
@@ -338,16 +403,32 @@ function Dashboard() {
       const res = await fetch(`${API_BASE_URL}/chat`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ message: text, user_id: user?.id || null }),
+        body: JSON.stringify({
+          message: text,
+          user_id: user?.id || null,
+          lang,
+        }),
       });
 
       const data = await res.json();
-      const reply = data.message || data.response || "Sorry, I couldn't understand that.";
+      const rawReply =
+        data.message ||
+        data.response ||
+        (lang === "ta"
+          ? "மன்னிக்கவும், இதை என்னால் புரிந்துகொள்ள முடியவில்லை."
+          : "Sorry, I couldn't understand that.");
+      const reply = translateChatReply(rawReply, lang);
       setChatMessages((prev) => [...prev, { role: "assistant", text: reply }]);
     } catch {
       setChatMessages((prev) => [
         ...prev,
-        { role: "assistant", text: "Sorry, I couldn't connect to the assistant right now." },
+        {
+          role: "assistant",
+          text:
+            lang === "ta"
+              ? "மன்னிக்கவும், இப்போது உதவியாளருடன் இணைக்க முடியவில்லை."
+              : "Sorry, I couldn't connect to the assistant right now.",
+        },
       ]);
     } finally {
       setChatLoading(false);
@@ -2166,7 +2247,20 @@ function Dashboard() {
                     <MessageCircle size={14} strokeWidth={1.8} />
                   </span>
                 )}
-                <span className="chat-msg-text">{msg.text}</span>
+                <div className="chat-msg-content">
+                  <span className="chat-msg-text">{msg.text}</span>
+                  {msg.role === "assistant" && (
+                    <button
+                      type="button"
+                      className="chat-speak-btn"
+                      onClick={() => speakText(msg.text, lang)}
+                      title={lang === "ta" ? "கேளுங்கள்" : "Listen"}
+                    >
+                      <Volume2 size={12} />
+                      <span>{lang === "ta" ? "கேளுங்கள்" : "Listen"}</span>
+                    </button>
+                  )}
+                </div>
               </div>
             ))}
             {chatLoading && (
@@ -2181,10 +2275,26 @@ function Dashboard() {
 
           {/* Input row */}
           <div className="chat-input-row">
+            <button
+              type="button"
+              className={`chat-mic-btn ${isListening ? "is-listening" : ""}`}
+              onClick={handleVoiceInput}
+              disabled={chatLoading}
+              aria-label={lang === "ta" ? "குரல் மூலம் கேளுங்கள்" : "Ask by voice"}
+              title={lang === "ta" ? "குரல் மூலம் கேளுங்கள்" : "Speak your question"}
+            >
+              {isListening ? <MicOff size={16} /> : <Mic size={16} />}
+            </button>
             <input
               type="text"
               className="chat-input"
-              placeholder={t.chatPlaceholder}
+              placeholder={
+                isListening
+                  ? lang === "ta"
+                    ? "கேட்டுக்கொண்டிருக்கிறேன்..."
+                    : "Listening..."
+                  : t.chatPlaceholder
+              }
               value={chatInput}
               onChange={(e) => setChatInput(e.target.value)}
               onKeyDown={handleChatKeyDown}
