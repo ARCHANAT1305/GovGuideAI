@@ -23,12 +23,14 @@ import {
   Mic,
   MicOff,
   Volume2,
+  SlidersHorizontal,
 } from "lucide-react";
 import { translations } from "../utils/translations";
 import { tr } from "../utils/contentTranslations";
 import { speakText } from "../utils/speechHelper";
 import AudioReaderButton from "../components/AudioReaderButton";
 import SubsidyCalculator from "../components/SubsidyCalculator";
+import WhatIfSimulator from "../components/WhatIfSimulator";
 import DigitalBeneficiaryCard from "../components/DigitalBeneficiaryCard";
 import EligibilityExplainerCard from "../components/EligibilityExplainerCard";
 import "./Dashboard.css";
@@ -141,6 +143,7 @@ function Dashboard() {
   // Interactive Subsidy & Benefit Calculator state
   const [showCalculator, setShowCalculator] = useState(false);
   const [calcInitialScheme, setCalcInitialScheme] = useState("pmegp");
+  const [showWhatIf, setShowWhatIf] = useState(false);
 
   // Language state (en / ta)
   const [lang, setLang] = useState(() => {
@@ -1273,7 +1276,7 @@ function Dashboard() {
               </div>
             </div>
 
-            {/* INTERACTIVE ACTION BAR (SUBSIDY & EMI CALCULATOR TRIGGER) */}
+            {/* INTERACTIVE ACTION BAR (SUBSIDY CALCULATOR & WHAT-IF SIMULATOR) */}
             <div className="step2-action-bar" id="subsidy-calculator-anchor">
               <button
                 type="button"
@@ -1287,6 +1290,19 @@ function Dashboard() {
                     : (lang === "ta" ? "🧮 அரசு மானியம் & EMI கணக்கீட்டுக் கருவி (Calculator)" : "🧮 Interactive Subsidy & EMI Calculator")}
                 </span>
               </button>
+
+              <button
+                type="button"
+                className={`action-btn-whatif ${showWhatIf ? "active" : ""}`}
+                onClick={() => setShowWhatIf((prev) => !prev)}
+              >
+                <SlidersHorizontal size={17} />
+                <span>
+                  {showWhatIf
+                    ? (lang === "ta" ? "சிமுலேட்டரை மூடு (Hide Simulator)" : "Hide What-If Simulator")
+                    : (lang === "ta" ? "✨ “என்ன மாறினால் தகுதி?” சிமுலேட்டர் (What-If)" : "✨ Live “What-If” Eligibility Simulator")}
+                </span>
+              </button>
             </div>
 
             {/* INTERACTIVE SUBSIDY CALCULATOR COMPONENT */}
@@ -1295,6 +1311,15 @@ function Dashboard() {
                 lang={lang}
                 initialScheme={calcInitialScheme}
                 onClose={() => setShowCalculator(false)}
+              />
+            )}
+
+            {/* LIVE WHAT-IF ELIGIBILITY SIMULATOR */}
+            {showWhatIf && (
+              <WhatIfSimulator
+                profile={profile}
+                lang={lang}
+                onClose={() => setShowWhatIf(false)}
               />
             )}
 
