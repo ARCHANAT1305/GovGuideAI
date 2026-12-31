@@ -174,12 +174,7 @@ If left blank, the built-in keyword-based RAG engine handles all chat queries au
 
 ---
 
-## 👥 Team
 
-| Name | Role |
-|---|---|
-| [Your Name] | Full Stack Development |
-| [Friend's Name] | [Their contribution] |
 
 ---
 
