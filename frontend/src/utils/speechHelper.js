@@ -29,13 +29,70 @@ export function stopSpeaking() {
 function cleanTextForSpeech(text, lang = "en") {
   if (!text) return "";
   const rupeeWord = lang === "ta" ? " ரூபாய் " : " Rupees ";
+  const andWord = lang === "ta" ? " மற்றும் " : " and ";
   return text
     .replace(/https?:\/\/\S+/g, "") // remove URLs
+    // Remove common emojis & decorative symbols so TTS doesn't read their names
+    .replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu, " ")
     .replace(/[*_#`~[\]()]/g, " ") // remove markdown characters
     .replace(/[₹]/g, rupeeWord) // pronounce rupee symbol in active language
-    .replace(/[•✓✗]/g, "") // remove icons/bullets
+    .replace(/\s*&\s*/g, andWord)
+    .replace(/\/yr\b|\/year\b/gi, lang === "ta" ? " ஆண்டுக்கு " : " per year ")
+    .replace(/\/mo\b|\/month\b/gi, lang === "ta" ? " மாதத்திற்கு " : " per month ")
+    .replace(/\/kg\b/gi, lang === "ta" ? " கிலோவுக்கு " : " per kg ")
+    .replace(/[•✓✗ℹ|—–]/g, ", ") // natural pause instead of weird punctuation reads
+    .replace(/\s*:\s*/g, ". ")
+    .replace(/,\s*,+/g, ", ")
     .replace(/\s+/g, " ")
     .trim();
+}
+
+function pickEnglishVoice(availableVoices) {
+  const enVoices = availableVoices.filter((v) =>
+    v.lang.toLowerCase().startsWith("en")
+  );
+  if (enVoices.length === 0) return null;
+
+  const isNaturalOrGoogle = (v) => {
+    const n = v.name.toLowerCase();
+    return (
+      n.includes("natural") ||
+      n.includes("neural") ||
+      n.includes("online") ||
+      n.includes("google")
+    );
+  };
+
+  const isIndian = (v) => {
+    const l = v.lang.toLowerCase();
+    const n = v.name.toLowerCase();
+    return (
+      l === "en-in" ||
+      l.includes("en-in") ||
+      n.includes("india") ||
+      n.includes("neerja") ||
+      n.includes("prabhat")
+    );
+  };
+
+  // 1. Best: Natural/Neural/Google Indian English (Edge Neerja/Prabhat, Chrome Google English India)
+  const naturalIndian = enVoices.find((v) => isIndian(v) && isNaturalOrGoogle(v));
+  if (naturalIndian) return naturalIndian;
+
+  // 2. Very clear: Any Natural/Neural/Google English voice (e.g. Aria, Jenny, Sonia, Google UK/US)
+  const naturalAny = enVoices.find((v) => isNaturalOrGoogle(v));
+  if (naturalAny) return naturalAny;
+
+  // 3. Standard Indian English voice (avoiding nothing if no neural voice installed)
+  const standardIndian = enVoices.find((v) => isIndian(v));
+  if (standardIndian) return standardIndian;
+
+  // 4. Fallback to en-GB / en-US / first English voice
+  return (
+    enVoices.find((v) => v.lang.toLowerCase() === "en-gb") ||
+    enVoices.find((v) => v.lang.toLowerCase() === "en-us") ||
+    enVoices[0]
+  );
 }
 
 function pickTamilVoice(availableVoices) {
@@ -98,21 +155,14 @@ export function speakText(text, lang = "en", callbacks = {}) {
     utterance.lang = tamilVoice.lang;
     utterance.rate = 0.88;
   } else {
-    const indianVoice = voices.find(
-      (v) =>
-        v.lang === "en-IN" ||
-        v.lang.toLowerCase().includes("en-in") ||
-        v.name.toLowerCase().includes("india")
-    );
-    const englishVoice =
-      indianVoice || voices.find((v) => v.lang.toLowerCase().startsWith("en"));
+    const englishVoice = pickEnglishVoice(voices);
     if (englishVoice) {
       utterance.voice = englishVoice;
       utterance.lang = englishVoice.lang;
     } else {
       utterance.lang = "en-IN";
     }
-    utterance.rate = 0.95;
+    utterance.rate = 0.9;
   }
 
   utterance.pitch = 1.0;
